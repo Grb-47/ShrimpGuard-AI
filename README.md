@@ -263,3 +263,18 @@ Reviewed diagrams reused/updated for Week 04:
 ### Academic Context
 
 This repository is the initial foundation for the CSE4104 Week 02 assignment of team **CSE4104-7C-T04**. It is prepared for future GitHub upload but is not yet connected to a remote repository.
+
+---
+
+## 17. Week 05 — UI Design, Prototype & User Flow
+
+Week 05 adds a UI demonstration, a role-separated user flow, and proposed development planning. These are design artifacts only; they do not claim implemented backend, database, Bluetooth, authentication, or Gemini functionality.
+
+| Document / Artifact | Description |
+|---|---|
+| [Week 05 UI Design Document](docs/ui-design/CSE4104-7C-T04_UIDesign.md) | Cover page, team/project information, screen catalogue, UI-to-requirement traceability, proposed Week 06–11 roadmap, team task distribution, technology stack, limitations, and open items |
+| [UI Prototype](design/ui_prototype.html) | Responsive 12-screen HTML/CSS/JavaScript demonstration with a screen switcher; farmer screens are mobile-first and the System Admin dashboard is desktop-oriented and read-only |
+| [User Flow Diagram](design/user_flow.mmd) | Mermaid source separating Farmer mobile flows, read-only Admin web flows, and the Node.js/FastAPI/Gemini service boundary |
+| [PDF/Screenshot Script](design/build_uidoc_pdf.py) | Reusable dependency-checking script for verified screenshots and PDF generation using already available tools; no dependency installation is attempted |
+
+All sample readings, charts, risk levels, and Bengali AI text in the prototype are labeled illustrative/demo data. The generated [screenshot set](design/screenshots/) contains 12 verified PNGs, and the verified [Week 05 PDF](docs/ui-design/CSE4104-7C-T04_UIDesign.pdf) is available locally. Mermaid source is preserved; no rendered Mermaid image was generated because no Mermaid renderer is installed.
