@@ -1,0 +1,114 @@
+flowchart TD
+    subgraph FarmerMobile["Farmer mobile - Flutter"]
+        direction TB
+        F0([Shrimp Farmer])
+        F1["Landing / Home<br/>public supporting screen"]
+        F2["Farmer registration<br/>UC-01 / FR-01"]
+        F3["Farmer login<br/>UC-02 / FR-02"]
+        F4(["Authenticated Farmer Dashboard<br/>supporting screen"])
+        F5["Farmer profile<br/>UC-03 / FR-03"]
+        F6["Farms and ponds<br/>UC-04 / FR-04, FR-05"]
+        F7["Select owned pond"]
+        F8{"Bluetooth connection available?"}
+        F9["Register ESP32 device serial<br/>UC-05 / FR-06"]
+        F10["Discover and connect over Bluetooth<br/>profile TBC - UC-05 / FR-07"]
+        F11["Receive pH, DO, temperature, salinity<br/>UC-06 / FR-08, FR-09"]
+        F12["Validate complete sensor payload"]
+        F13["Manual ammonia test-kit entry<br/>UC-07 / FR-10"]
+        F14["Validate value, unit, kit, recorded time"]
+        F15["History and charts<br/>UC-08 / FR-12, FR-13"]
+        F16["Request environmental risk analysis<br/>UC-09 / FR-14"]
+        F17["View stored risk report<br/>UC-09, UC-10 / FR-16, FR-18"]
+        F18["View in-app notifications and mark read<br/>UC-11 / FR-20"]
+        F19(["Farmer flow ends<br/>own records only"])
+
+        F0 --> F1
+        F1 --> F2
+        F1 --> F3
+        F2 --> F3
+        F3 --> F4
+        F4 --> F5
+        F4 --> F6
+        F4 --> F15
+        F4 --> F18
+        F6 --> F7
+        F7 --> F8
+        F7 --> F9
+        F8 -- No --> F13
+        F8 -- Yes --> F10
+        F9 --> F10
+        F10 --> F11
+        F11 --> F12
+        F13 --> F14
+        F7 --> F16
+        F12 --> F16
+        F14 --> F16
+        F15 --> F16
+        F16 --> F17
+        F17 --> F18
+        F17 --> F19
+        F18 --> F19
+    end
+
+    subgraph AdminWeb["System Admin - React web dashboard"]
+        direction TB
+        A0([System Admin])
+        A1["Admin login<br/>UC-02 / FR-02, FR-22"]
+        A2["Read-only monitoring dashboard<br/>UC-12 / FR-21"]
+        A3["View farms and ponds<br/>UC-12 / FR-21"]
+        A4["View devices and readings<br/>UC-08 / FR-12, FR-13, FR-21"]
+        A5["View risk reports<br/>UC-12 / FR-16, FR-21"]
+        A6["View notifications<br/>UC-11 / FR-20, FR-21"]
+        A7["Filters and detail views<br/>GET only"]
+        A8(["Admin flow ends<br/>no farmer data modified"])
+
+        A0 --> A1
+        A1 --> A2
+        A2 --> A3
+        A2 --> A4
+        A2 --> A5
+        A2 --> A6
+        A3 --> A7
+        A4 --> A7
+        A5 --> A7
+        A6 --> A7
+        A7 --> A8
+    end
+
+    subgraph InternalServices["Node.js public API and internal services"]
+        direction TB
+        N1["Node.js / Express /api/v1<br/>auth, ownership, validation, persistence"]
+        DB[("PostgreSQL<br/>nine canonical tables")]
+        R1["Internal FastAPI POST /analyze<br/>rule-based risk classification first"]
+        R2{"Valid data and expert thresholds configured?"}
+        R3["Return not_configured or no-valid-input<br/>no risk level and no stored report"]
+        R4["Validated result<br/>risk level, score, summary, factors"]
+        G1{"Gemini configured and available?"}
+        G2["Generate and validate Bengali<br/>explanation_bn and recommendations_bn"]
+        G3["Fallback<br/>keep rule result; text unavailable or pending"]
+        N2["Node.js stores risk_reports and optional in-app notification"]
+        N3["Node.js returns report state to Flutter"]
+
+        N1 --> DB
+        N1 --> R1
+        R1 --> R2
+        R2 -- No --> R3
+        R2 -- Yes --> R4
+        R4 --> G1
+        G1 -- Yes --> G2
+        G1 -- No --> G3
+        G2 --> N2
+        G3 --> N2
+        R3 --> N3
+        N2 --> DB
+        N2 --> N3
+    end
+
+    F12 -- validated sensor payload --> N1
+    F14 -- separate manual ammonia payload --> N1
+    F16 -- pond context request --> N1
+    N1 -- historical readings and reports --> F15
+    N3 --> F17
+    N1 -- in-app notification state --> F18
+    A7 -- read-only monitoring queries --> N1
+    N1 -- permitted monitoring data --> A7
