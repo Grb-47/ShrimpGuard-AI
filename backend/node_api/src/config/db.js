@@ -18,6 +18,25 @@ export function query(text, params) {
   return pool.query(text, params);
 }
 
+export async function withTransaction(work) {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const result = await work(client);
+    await client.query('COMMIT');
+    return result;
+  } catch (error) {
+    try {
+      await client.query('ROLLBACK');
+    } catch (rollbackError) {
+      console.error('[db] Rollback failed:', rollbackError.message);
+    }
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
 export async function checkDatabaseConnection() {
   if (!env.databaseUrl) {
     return { connected: false, reason: 'DATABASE_URL is not configured' };
