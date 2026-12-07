@@ -28,6 +28,7 @@ class Settings:
     database_url: str = os.getenv("DATABASE_URL", "")
     gemini_api_key: str = os.getenv("GEMINI_API_KEY", "")
     gemini_model: str = os.getenv("GEMINI_MODEL", "")
+    internal_api_key: str = os.getenv("INTERNAL_API_KEY", "")
     cors_origins: list[str] = field(
         default_factory=lambda: [
             origin.strip()

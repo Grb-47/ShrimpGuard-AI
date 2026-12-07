@@ -301,6 +301,20 @@ def markdown_to_html(markdown_text, base_href):
             parts.append("<hr>")
             index += 1
             continue
+        image = re.match(r"^!\[([^\]]*)\]\(([^)]+)\)$", stripped)
+        if image:
+            caption = image.group(1).strip()
+            source = image.group(2).strip()
+            figure = [
+                '<figure class="screenshot">',
+                f'<img src="{html.escape(source, quote=True)}" alt="{html.escape(caption, quote=True)}">',
+            ]
+            if caption:
+                figure.append(f"<figcaption>{inline_markdown(caption)}</figcaption>")
+            figure.append("</figure>")
+            parts.append("".join(figure))
+            index += 1
+            continue
         if stripped.startswith("> "):
             quote_lines = []
             while index < len(lines) and lines[index].strip().startswith(">"):
@@ -342,6 +356,9 @@ def markdown_to_html(markdown_text, base_href):
     blockquote { border-left: 3px solid #08796d; padding-left: 10pt; color: #4a5d58; }
     a { color: #075c53; }
     hr { border: 0; border-top: 1px solid #d9e7e2; margin: 12pt 0; }
+    figure.screenshot { margin: 10pt 0 14pt; text-align: center; page-break-inside: avoid; }
+    figure.screenshot img { max-width: 100%; max-height: 150mm; width: auto; height: auto; border: 1px solid #c9d8d4; border-radius: 4px; }
+    figure.screenshot figcaption { font-size: 8.5pt; color: #4a5d58; margin-top: 4pt; font-style: italic; }
     """
     return (
         "<!doctype html><html><head><meta charset='utf-8'>"
