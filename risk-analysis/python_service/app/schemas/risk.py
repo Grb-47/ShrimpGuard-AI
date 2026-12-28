@@ -73,5 +73,7 @@ class AnalyzeResponse(BaseModel):
     anomalies: list[AnomalyFinding] = Field(default_factory=list)
     recommendations: list[RecommendationItem]
     explanation_bn: str | None = None
+    recommendations_bn: str | None = None
     analysis_engine: str = "rules-v0"
+    model_version: str | None = None
     generated_at: datetime

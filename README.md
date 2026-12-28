@@ -278,3 +278,23 @@ Week 05 adds a UI demonstration, a role-separated user flow, and proposed develo
 | [PDF/Screenshot Script](design/build_uidoc_pdf.py) | Reusable dependency-checking script for verified screenshots and PDF generation using already available tools; no dependency installation is attempted |
 
 All sample readings, charts, risk levels, and Bengali AI text in the prototype are labeled illustrative/demo data. The generated [screenshot set](design/screenshots/) contains 12 verified PNGs, and the verified [Week 05 PDF](docs/ui-design/CSE4104-7C-T04_UIDesign.pdf) is available locally. Mermaid source is preserved; no rendered Mermaid image was generated because no Mermaid renderer is installed.
+
+---
+
+## 18. Week 06 — Backend Progress
+
+Week 06 implements the approved backend surface on top of the canonical schema: farmer authentication and ownership-scoped resources, sensor/manual readings, rule-first risk analysis with Gemini Bengali text and a safe fallback, in-app notifications, and strictly read-only System Admin monitoring.
+
+| Document / Artifact | Description |
+|---|---|
+| [Week 06 Progress Report](docs/week06/CSE4104-7C-T04_BackendProgress.md) | Implemented endpoints, security decisions, verification results, limitations, and manual verification steps |
+| [Week 06 PDF](docs/week06/CSE4104-7C-T04_BackendProgress.pdf) | Verified PDF generated with Chrome/Edge |
+| [Node.js API](backend/node_api/src/) | Express routes, Zod validation, JWT auth, ownership checks, risk orchestration, and notification creation |
+| [Postman Collection](backend/node_api/tests/postman/ShrimpGuard_Week06.postman_collection.json) | Ordered farmer/admin API runbook with environment file and response checks |
+| [API Test Matrix](backend/node_api/tests/API_TEST_MATRIX.md) | Endpoint, auth, expected status, and automated coverage mapping |
+| [Database Verification](database/scripts/verify_schema.sql) | Read-only checks for the nine tables, enums, and critical columns |
+| [Python Risk Service](risk-analysis/python_service/app/) | Rule-first classification plus Gemini `explanation_bn` / `recommendations_bn` with Bengali safety filtering |
+
+Verified locally without PostgreSQL: `npm test` (27 passing unit/smoke tests), Node syntax checks, Python compilation, FastAPI import, and a FastAPI TestClient run covering internal-key auth, `ok`, `not_configured`, and Gemini fallback behavior. Live database flows and real Gemini output remain pending the team's PostgreSQL instance, confirmed model name, and expert-validated thresholds. See the Week 06 report for exact commands and limitations.
+
+The `[PROPOSED]` endpoints were implemented as approved, but the existing Flutter/React skeletons still expect snake_case fields and a top-level `message`; clients should be updated to the camelCase/nested-error contract during integration.
